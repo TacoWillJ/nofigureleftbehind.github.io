@@ -212,6 +212,33 @@
   </div>
 </section>
 
+<section id="search" style="padding-top:2rem;padding-bottom:0;">
+  <div class="section-inner">
+    <div class="search-bar-wrap">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="unitSearch" type="text" placeholder="Search units, factions, editions..." />
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-filter="all">All</button>
+        <button class="pill" data-filter="primarchs">Primarchs</button>
+        <button class="pill" data-filter="space-marines">Space Marines</button>
+        <button class="pill" data-filter="aeldari">Aeldari</button>
+        <button class="pill" data-filter="astra-militarum">Astra Militarum</button>
+        <button class="pill" data-filter="mechanicum">Mechanicum</button>
+        <button class="pill" data-filter="tau">T'au</button>
+        <button class="pill" data-filter="drukhari">Drukhari</button>
+        <button class="pill" data-filter="orks">Orks</button>
+        <button class="pill" data-filter="sororitas">Sororitas</button>
+        <button class="pill" data-filter="chaos">Chaos</button>
+        <button class="pill" data-filter="horus-heresy">Horus Heresy</button>
+        <button class="pill" data-filter="1st-edition">1st Edition</button>
+      </div>
+    </div>
+    <div id="noResults" class="no-results">No units found matching your search.</div>
+  </div>
+</section>
+
 <section id="primarchs">
   <div class="section-inner">
     <div class="section-header">
@@ -432,28 +459,6 @@
 
 <section id="units">
   <div class="section-inner">
-    <div class="search-bar-wrap">
-      <div class="search-input-wrap">
-        <span class="search-icon">🔍</span>
-        <input class="search-input" id="unitSearch" type="text" placeholder="Search units, factions, editions..." />
-      </div>
-      <div class="filter-pills" id="filterPills">
-        <button class="pill active" data-filter="all">All</button>
-        <button class="pill" data-filter="primarchs">Primarchs</button>
-        <button class="pill" data-filter="space-marines">Space Marines</button>
-        <button class="pill" data-filter="aeldari">Aeldari</button>
-        <button class="pill" data-filter="astra-militarum">Astra Militarum</button>
-        <button class="pill" data-filter="mechanicum">Mechanicum</button>
-        <button class="pill" data-filter="tau">T'au</button>
-        <button class="pill" data-filter="drukhari">Drukhari</button>
-        <button class="pill" data-filter="orks">Orks</button>
-        <button class="pill" data-filter="sororitas">Sororitas</button>
-        <button class="pill" data-filter="chaos">Chaos</button>
-        <button class="pill" data-filter="horus-heresy">Horus Heresy</button>
-        <button class="pill" data-filter="1st-edition">1st Edition</button>
-      </div>
-    </div>
-    <div id="noResults" class="no-results">No units found matching your search.</div>
     <div class="section-header">
       <span class="section-eyebrow">Fan-Made Datasheets</span>
       <h2 class="section-title">Homebrew Units</h2>
@@ -918,8 +923,8 @@
 
 <script>
 // Search + filter pills (restored 2026-12-26; dropped by the June 14 upload). Covers every card section on the page,
-// not just Homebrew Units, so e.g. "Spartan" finds the Converted Units card. Sections with no match are hidden
-// while a search or filter is active; the Homebrew Units section (which holds the search bar) always stays.
+// not just Homebrew Units, so e.g. "Spartan" finds the Converted Units card. The search bar sits at the top (its own
+// section, before Primarchs) so results show below it; sections with no match hide while searching.
 (function(){
   const searchInput = document.getElementById("unitSearch");
   const pills = document.querySelectorAll("#filterPills .pill");
@@ -945,7 +950,7 @@
       let n = hd.nextElementSibling; while (n && !n.classList.contains("content-grid")) n = n.nextElementSibling;
       if (n) hd.classList.toggle("hidden", n.classList.contains("all-hidden"));
     });
-    sections.forEach(s => { if (s.id !== "units") s.style.display = active && !s.querySelector(".content-card:not(.hidden)") ? "none" : ""; });
+    sections.forEach(s => { s.style.display = active && !s.querySelector(".content-card:not(.hidden)") ? "none" : ""; });
     noResults.style.display = visible === 0 ? "block" : "none";
   }
   searchInput.addEventListener("input", applyFilters);
