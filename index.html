@@ -916,5 +916,47 @@
   </div>
 </footer>
 
+<script>
+// Search + filter pills (restored 2026-12-26; dropped by the June 14 upload). Covers every card section on the page,
+// not just Homebrew Units, so e.g. "Spartan" finds the Converted Units card. Sections with no match are hidden
+// while a search or filter is active; the Homebrew Units section (which holds the search bar) always stays.
+(function(){
+  const searchInput = document.getElementById("unitSearch");
+  const pills = document.querySelectorAll("#filterPills .pill");
+  const sections = [...document.querySelectorAll("section[id]")].filter(s => s.querySelector(".content-card"));
+  const cards = document.querySelectorAll("section[id] .content-card");
+  const noResults = document.getElementById("noResults");
+  let activeFilter = "all";
+  const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ");
+
+  function applyFilters(){
+    const query = norm(searchInput.value.trim());
+    const active = !!query || activeFilter !== "all";
+    let visible = 0;
+    cards.forEach(card => {
+      const tags = card.dataset.tags || "";
+      const text = norm([card.dataset.faction, card.textContent].join(" "));
+      const ok = (activeFilter === "all" || tags.split(/\s+/).some(t => t === activeFilter || t.startsWith(activeFilter + "-"))) && (!query || text.includes(query));
+      card.classList.toggle("hidden", !ok);
+      if (ok) visible++;
+    });
+    document.querySelectorAll(".content-grid").forEach(g => g.classList.toggle("all-hidden", !!g.querySelector(".content-card") && !g.querySelector(".content-card:not(.hidden)")));
+    document.querySelectorAll(".sub-header").forEach(hd => {
+      let n = hd.nextElementSibling; while (n && !n.classList.contains("content-grid")) n = n.nextElementSibling;
+      if (n) hd.classList.toggle("hidden", n.classList.contains("all-hidden"));
+    });
+    sections.forEach(s => { if (s.id !== "units") s.style.display = active && !s.querySelector(".content-card:not(.hidden)") ? "none" : ""; });
+    noResults.style.display = visible === 0 ? "block" : "none";
+  }
+  searchInput.addEventListener("input", applyFilters);
+  pills.forEach(pill => pill.addEventListener("click", () => {
+    pills.forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    activeFilter = pill.dataset.filter;
+    applyFilters();
+  }));
+  applyFilters();
+})();
+</script>
 </body>
 </html>
